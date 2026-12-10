@@ -1,4 +1,4 @@
-# ShieldStunSync - 原版 shield-stun 的延迟补偿。不修改伤害、击退与盾牌禁用时长。
+# ShieldStunSync
 enabled: true
 worlds: []
 

@@ -4,11 +4,11 @@ import com.magicchris.shieldstunsync.command.ShieldStunSyncCommand;
 import com.magicchris.shieldstunsync.latency.PingTracker;
 import com.magicchris.shieldstunsync.listener.ShieldStunSyncListener;
 import com.magicchris.shieldstunsync.util.Messages;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 public class ShieldStunSyncPlugin extends JavaPlugin {
 
@@ -23,7 +23,7 @@ public class ShieldStunSyncPlugin extends JavaPlugin {
     private Messages messages;
     private PingTracker pingTracker;
     private ShieldStunSyncListener listener;
-    private BukkitTask pingTask;
+    private ScheduledTask pingTask;
 
     @Override
     public void onEnable() {
@@ -55,7 +55,7 @@ public class ShieldStunSyncPlugin extends JavaPlugin {
             pingTask.cancel();
             pingTask = null;
         }
-        getServer().getScheduler().cancelTasks(this);
+        Bukkit.getGlobalRegionScheduler().cancelTasks(this);
         if (listener != null) {
             listener.shutdown();
             listener = null;
@@ -75,7 +75,7 @@ public class ShieldStunSyncPlugin extends JavaPlugin {
             pingTask.cancel();
         }
         int interval = settings.getPingSampleInterval();
-        pingTask = Bukkit.getScheduler().runTaskTimer(this, () -> {
+        pingTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 pingTracker.sample(player);
             }

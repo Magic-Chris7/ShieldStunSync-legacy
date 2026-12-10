@@ -2,10 +2,11 @@ package com.magicchris.shieldstunsync.listener;
 
 import com.magicchris.shieldstunsync.ShieldStunSyncPlugin;
 import com.magicchris.shieldstunsync.SyncSettings;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -23,7 +24,7 @@ import org.bukkit.util.Vector;
 public final class ShieldStunSyncListener implements Listener {
 
     private final ShieldStunSyncPlugin plugin;
-    private final Map<UUID, BreakRecord> breaks = new HashMap<>();
+    private final Map<UUID, BreakRecord> breaks = new ConcurrentHashMap<>();
 
     public ShieldStunSyncListener(ShieldStunSyncPlugin plugin) {
         this.plugin = plugin;
@@ -49,8 +50,9 @@ public final class ShieldStunSyncListener implements Listener {
         UUID attackerId = attacker.getUniqueId();
         int tick = Bukkit.getCurrentTick();
 
-        // 目标仍在举盾（未被禁用）、正面、手持斧头
-        if (victim.isBlocking()
+        // 破盾需要读取攻击者手部与位置，跨 region 时不安全
+        if (Bukkit.isOwnedByCurrentRegion(attacker)
+                && victim.isBlocking()
                 && victim.getCooldown(Material.SHIELD) <= 0
                 && isAxe(attacker.getInventory().getItemInMainHand())
                 && isFacingAttacker(victim, attacker)) {
@@ -78,12 +80,10 @@ public final class ShieldStunSyncListener implements Listener {
             breaks.remove(attackerId);
             return;
         }
-        if (settings.isRequireAxeFollowup()
-                && !isAxe(attacker.getInventory().getItemInMainHand())) {
+        if (settings.isRequireAxeFollowup() && !record.followUpAxe) {
             return;
         }
 
-        // 追击已由原版受理，这里只做记录与反馈
         breaks.remove(attackerId);
         if (plugin.isDebug()) {
             plugin.getLogger().info("[debug] shield-stun follow-up accepted: attacker=" + attacker.getName()
@@ -101,42 +101,62 @@ public final class ShieldStunSyncListener implements Listener {
             return;
         }
         SyncSettings settings = plugin.getSettings();
-        if (settings == null || !settings.isEnabled()) {
-            return;
-        }
-        if (!settings.isClearInvulnerability()) {
+        if (settings == null || !settings.isEnabled() || !settings.isClearInvulnerability()) {
             return;
         }
 
         Player attacker = event.getPlayer();
-        BreakRecord record = breaks.get(attacker.getUniqueId());
+        UUID attackerId = attacker.getUniqueId();
+        BreakRecord record = breaks.get(attackerId);
         if (record == null || record.invulnerabilityCleared) {
             return;
         }
         int tick = Bukkit.getCurrentTick();
         if (!isWithinWindow(record, tick)) {
-            breaks.remove(attacker.getUniqueId());
-            return;
-        }
-        if (settings.isRequireAxeFollowup()
-                && !isAxe(attacker.getInventory().getItemInMainHand())) {
+            breaks.remove(attackerId);
             return;
         }
 
-        Player victim = Bukkit.getPlayer(record.victimId);
-        if (victim == null || !victim.isOnline() || victim.isDead()) {
+        boolean swingAxe = isAxe(attacker.getInventory().getItemInMainHand());
+        record.followUpAxe = swingAxe;
+        if (settings.isRequireAxeFollowup() && !swingAxe) {
             return;
         }
-        if (!victim.getWorld().equals(attacker.getWorld())) {
+        // 记录攻击者位置，供目标所在 region 线程使用
+        record.attackerLocation = attacker.getLocation().clone();
+
+        Player victim = Bukkit.getPlayer(record.victimId);
+        if (victim == null) {
+            return;
+        }
+        // Folia：目标可能属于另一个 region，切换后再清无敌刻
+        if (!Bukkit.isOwnedByCurrentRegion(victim)) {
+            victim.getScheduler().run(plugin,
+                    task -> tryClearInvulnerability(attackerId, record, victim), null);
+            return;
+        }
+        tryClearInvulnerability(attackerId, record, victim);
+    }
+
+    private void tryClearInvulnerability(UUID attackerId, BreakRecord record, Player victim) {
+        SyncSettings settings = plugin.getSettings();
+        if (settings == null || !settings.isEnabled()) {
+            return;
+        }
+        if (!victim.isOnline() || victim.isDead()) {
+            return;
+        }
+        Location attackerLocation = record.attackerLocation;
+        if (attackerLocation == null || !victim.getWorld().equals(attackerLocation.getWorld())) {
             return;
         }
         double maxDistance = settings.getMaxDistance();
-        if (victim.getLocation().distanceSquared(attacker.getLocation()) > maxDistance * maxDistance) {
+        if (victim.getLocation().distanceSquared(attackerLocation) > maxDistance * maxDistance) {
             return;
         }
         // 盾已恢复，说明这次挥砍不再属于该破盾
         if (victim.getCooldown(Material.SHIELD) <= 0) {
-            breaks.remove(attacker.getUniqueId());
+            breaks.remove(attackerId);
             return;
         }
         if (victim.getNoDamageTicks() <= 0) {
@@ -147,9 +167,8 @@ public final class ShieldStunSyncListener implements Listener {
         record.invulnerabilityCleared = true;
 
         if (plugin.isDebug()) {
-            plugin.getLogger().info("[debug] cleared invulnerability: attacker=" + attacker.getName()
-                    + ", victim=" + victim.getName()
-                    + ", elapsed=" + (tick - record.breakTick) + " tick");
+            plugin.getLogger().info("[debug] cleared invulnerability: victim=" + victim.getName()
+                    + ", elapsed=" + (Bukkit.getCurrentTick() - record.breakTick) + " tick");
         }
     }
 
@@ -159,8 +178,8 @@ public final class ShieldStunSyncListener implements Listener {
         plugin.getPingTracker().remove(event.getPlayer().getUniqueId());
     }
 
-    /** 插件卸载时清理状态。 */
-    public void shutdown() {        breaks.clear();
+    public void shutdown() {
+        breaks.clear();
         plugin.getPingTracker().clear();
     }
 
@@ -170,7 +189,7 @@ public final class ShieldStunSyncListener implements Listener {
     }
 
     private void scheduleExpiry(UUID attackerId, BreakRecord record) {
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed(plugin, task -> {
             if (breaks.get(attackerId) == record) {
                 breaks.remove(attackerId);
             }
@@ -185,6 +204,12 @@ public final class ShieldStunSyncListener implements Listener {
         try {
             sound = Sound.valueOf(settings.getFeedbackSound());
         } catch (IllegalArgumentException e) {
+            return;
+        }
+        // Folia：声音必须在攻击者所在 region 线程播放
+        if (!Bukkit.isOwnedByCurrentRegion(attacker)) {
+            attacker.getScheduler().run(plugin,
+                    task -> attacker.playSound(attacker.getLocation(), sound, 1.0f, 1.0f), null);
             return;
         }
         attacker.playSound(attacker.getLocation(), sound, 1.0f, 1.0f);
@@ -212,7 +237,9 @@ public final class ShieldStunSyncListener implements Listener {
         private final UUID victimId;
         private final int breakTick;
         private final int windowTicks;
-        private boolean invulnerabilityCleared;
+        private volatile boolean invulnerabilityCleared;
+        private volatile boolean followUpAxe;
+        private volatile Location attackerLocation;
 
         private BreakRecord(UUID victimId, int breakTick, int windowTicks) {
             this.victimId = victimId;

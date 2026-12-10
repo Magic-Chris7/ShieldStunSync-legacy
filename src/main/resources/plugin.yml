@@ -2,7 +2,8 @@ name: ShieldStunSync
 version: ${project.version}
 main: com.magicchris.shieldstunsync.ShieldStunSyncPlugin
 api-version: '${api.version}'
-description: 为原版 shield-stun（盾斧眩晕破盾）提供按延迟计算的判定补偿
+folia-supported: true
+description: Minecraft Paper/Folia 插件，按延迟补偿 shield-stun 破盾眩晕的判定
 authors: [Magic_Chris]
 
 commands:
