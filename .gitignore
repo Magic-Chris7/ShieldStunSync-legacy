@@ -1,6 +1,7 @@
 target/
 _testserver/
 _foliaserver/
+dependency-reduced-pom.xml
 .idea/
 *.iml
 .vscode/
