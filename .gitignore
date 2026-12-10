@@ -1,5 +1,6 @@
 target/
 _testserver/
+_foliaserver/
 .idea/
 *.iml
 .vscode/
