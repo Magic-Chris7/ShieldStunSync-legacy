@@ -1,19 +1,19 @@
 # ShieldStunSync
-enabled: true
-worlds: []
+enabled: true                  # 启用插件
+worlds: []                     # 生效世界，留空为全部
 
 compensation:
-  base-ticks: 1          # 同 tick 基线容差
-  min-ping-ms: 25        # 低于此延迟不补偿
-  ping-sample-interval: 5
-  spike-threshold-ms: 20 # 延迟突增超过该值时沿用上次采样
-  max-ticks: 4
-  require-axe-followup: true
-  clear-invulnerability: true
-  max-distance: 4.5
+  base-ticks: 1                # 同 tick 基础窗口
+  min-ping-ms: 25              # 低于该延迟不补偿
+  ping-sample-interval: 5      # 延迟采样间隔
+  spike-threshold-ms: 20       # 延迟尖峰阈值
+  max-ticks: 4                 # 窗口上限
+  require-axe-followup: true   # 追击必须持斧
+  clear-invulnerability: true  # 追击前清除无敌刻
+  max-distance: 4.5            # 追击最大距离
 
-debug: false
+debug: false                   # 调试日志
 
 feedback:
-  enabled: false
-  sound: BLOCK_ANVIL_LAND
+  enabled: false               # 命中反馈
+  sound: BLOCK_ANVIL_LAND      # 反馈音效

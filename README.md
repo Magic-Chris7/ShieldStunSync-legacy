@@ -1,6 +1,6 @@
 # ShieldStunSync
 
-Minecraft **Paper / Folia** 服务端插件。按攻击者延迟补偿 shield-stun（盾斧眩晕破盾）的判定，让同 tick 双击在高延迟下也能正常生效。
+Minecraft **Paper / Folia** 服务端插件。按攻击者延迟补偿 shield-stun（眩晕破盾）的判定，让同 tick 双击在高延迟下也能正常生效。
 
 ## 背景
 

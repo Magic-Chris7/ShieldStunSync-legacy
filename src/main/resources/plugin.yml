@@ -3,7 +3,7 @@ version: ${project.version}
 main: com.magicchris.shieldstunsync.ShieldStunSyncPlugin
 api-version: '${api.version}'
 folia-supported: true
-description: Minecraft Paper/Folia 插件，按延迟补偿 shield-stun 破盾眩晕的判定
+description: Minecraft Paper/Folia 插件，按延迟补偿 shield-stun 眩晕破盾的判定
 authors: [Magic_Chris]
 
 commands:
