@@ -5,6 +5,7 @@ import com.magicchris.shieldstunsync.latency.PingTracker;
 import com.magicchris.shieldstunsync.listener.ShieldStunSyncListener;
 import com.magicchris.shieldstunsync.util.Messages;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -43,6 +44,7 @@ public class ShieldStunSyncPlugin extends JavaPlugin {
         }
 
         startPingTask();
+        startMetrics();
 
         getLogger().info("\n" + BANNER + "\nShieldStunSync " + getPluginMeta().getVersion()
                 + " | base " + settings.getBaseTicks() + "t, min " + settings.getMinPingMs()
@@ -80,6 +82,32 @@ public class ShieldStunSyncPlugin extends JavaPlugin {
                 pingTracker.sample(player);
             }
         }, interval, interval);
+    }
+
+    private static final int BSTATS_ID = 35974;
+
+    private void startMetrics() {
+        if (!getConfig().getBoolean("bstats", true)) {
+            return;
+        }
+        if (isFolia()) {
+            getLogger().info("Folia 环境，跳过 bStats。");
+            return;
+        }
+        try {
+            new Metrics(this, BSTATS_ID);
+        } catch (Throwable throwable) {
+            getLogger().warning("bStats 初始化失败：" + throwable.getMessage());
+        }
+    }
+
+    private static boolean isFolia() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
     }
 
     public SyncSettings getSettings() {

@@ -1,6 +1,7 @@
 # ShieldStunSync
 enabled: true                  # 启用插件
 worlds: []                     # 生效世界，留空为全部
+bstats: true                   # bStats 统计
 
 compensation:
   base-ticks: 1                # 同 tick 基础窗口

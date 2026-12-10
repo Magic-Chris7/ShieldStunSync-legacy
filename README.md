@@ -36,6 +36,7 @@ Java 21。
 ```yaml
 enabled: true
 worlds: []
+bstats: true
 
 compensation:
   base-ticks: 1
@@ -68,3 +69,5 @@ mvn clean package
 ```
 
 产物：`target/ShieldStunSync-1.0-SNAPSHOT.jar`
+
+插件使用 bStats 收集匿名统计数据，可通过 `bstats: false` 关闭。Folia 环境下不会启用 bStats。
