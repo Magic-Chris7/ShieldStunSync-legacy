@@ -15,6 +15,7 @@ public final class SyncSettings {
     private final Set<String> worlds;
     private final int baseTicks;
     private final int minPingMs;
+    private final int assumePingMs;
     private final int pingSampleInterval;
     private final int spikeThresholdMs;
     private final int maxTicks;
@@ -27,6 +28,7 @@ public final class SyncSettings {
                          Set<String> worlds,
                          int baseTicks,
                          int minPingMs,
+                         int assumePingMs,
                          int pingSampleInterval,
                          int spikeThresholdMs,
                          int maxTicks,
@@ -38,6 +40,7 @@ public final class SyncSettings {
         this.worlds = worlds;
         this.baseTicks = baseTicks;
         this.minPingMs = minPingMs;
+        this.assumePingMs = assumePingMs;
         this.pingSampleInterval = pingSampleInterval;
         this.spikeThresholdMs = spikeThresholdMs;
         this.maxTicks = maxTicks;
@@ -72,6 +75,7 @@ public final class SyncSettings {
                 Collections.unmodifiableSet(worlds),
                 baseTicks,
                 clamp(config.getInt("compensation.min-ping-ms", 25), 0, 500),
+                clamp(config.getInt("compensation.assume-ping-ms", 30), 0, 500),
                 Math.max(1, config.getInt("compensation.ping-sample-interval", 5)),
                 clamp(config.getInt("compensation.spike-threshold-ms", 20), 0, 1000),
                 maxTicks,
@@ -116,6 +120,10 @@ public final class SyncSettings {
 
     public int getMinPingMs() {
         return minPingMs;
+    }
+
+    public int getAssumePingMs() {
+        return assumePingMs;
     }
 
     public int getPingSampleInterval() {

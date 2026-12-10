@@ -41,6 +41,7 @@ bstats: true
 compensation:
   base-ticks: 1
   min-ping-ms: 25
+  assume-ping-ms: 30
   ping-sample-interval: 5
   spike-threshold-ms: 20
   max-ticks: 4

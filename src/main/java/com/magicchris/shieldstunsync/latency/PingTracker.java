@@ -1,14 +1,14 @@
 package com.magicchris.shieldstunsync.latency;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
 
 /** 延迟采样与尖峰过滤。 */
 public final class PingTracker {
 
-    private final Map<UUID, Sample> samples = new HashMap<>();
+    private final Map<UUID, Sample> samples = new ConcurrentHashMap<>();
 
     public void sample(Player player) {
         Sample sample = samples.computeIfAbsent(player.getUniqueId(), key -> new Sample());
@@ -37,7 +37,7 @@ public final class PingTracker {
     }
 
     private static final class Sample {
-        private int current = -1;
-        private int previous = -1;
+        private volatile int current = -1;
+        private volatile int previous = -1;
     }
 }

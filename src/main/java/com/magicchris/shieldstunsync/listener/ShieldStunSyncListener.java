@@ -58,6 +58,9 @@ public final class ShieldStunSyncListener implements Listener {
                 && isFacingAttacker(victim, attacker)) {
             int effectivePing = plugin.getPingTracker()
                     .effectivePing(attacker, settings.getSpikeThresholdMs());
+            if (effectivePing <= 0) {
+                effectivePing = settings.getAssumePingMs();
+            }
             int window = settings.windowTicksFor(effectivePing);
             BreakRecord record = new BreakRecord(victim.getUniqueId(), tick, window);
             breaks.put(attackerId, record);
