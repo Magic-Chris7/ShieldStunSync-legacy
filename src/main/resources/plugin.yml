@@ -1,0 +1,18 @@
+name: ShieldStunSync
+version: ${project.version}
+main: com.magicchris.shieldstunsync.ShieldStunSyncPlugin
+api-version: '${api.version}'
+description: 为原版 shield-stun（盾斧眩晕破盾）提供按延迟计算的判定补偿
+authors: [Magic_Chris]
+
+commands:
+  shieldstunsync:
+    description: Manage ShieldStunSync.
+    usage: /shieldstunsync <status|reload>
+    aliases: [sss, sssync]
+    permission: shieldstunsync.admin
+
+permissions:
+  shieldstunsync.admin:
+    description: Allows using the /shieldstunsync command.
+    default: op
