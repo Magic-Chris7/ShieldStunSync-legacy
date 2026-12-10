@@ -19,7 +19,6 @@ public final class SyncSettings {
     private final int pingSampleInterval;
     private final int spikeThresholdMs;
     private final int maxTicks;
-    private final boolean requireAxeFollowup;
     private final boolean clearInvulnerability;
     private final double maxDistance;
     private final String feedbackSound;
@@ -32,7 +31,6 @@ public final class SyncSettings {
                          int pingSampleInterval,
                          int spikeThresholdMs,
                          int maxTicks,
-                         boolean requireAxeFollowup,
                          boolean clearInvulnerability,
                          double maxDistance,
                          String feedbackSound) {
@@ -44,7 +42,6 @@ public final class SyncSettings {
         this.pingSampleInterval = pingSampleInterval;
         this.spikeThresholdMs = spikeThresholdMs;
         this.maxTicks = maxTicks;
-        this.requireAxeFollowup = requireAxeFollowup;
         this.clearInvulnerability = clearInvulnerability;
         this.maxDistance = maxDistance;
         this.feedbackSound = feedbackSound;
@@ -79,7 +76,6 @@ public final class SyncSettings {
                 Math.max(1, config.getInt("compensation.ping-sample-interval", 5)),
                 clamp(config.getInt("compensation.spike-threshold-ms", 20), 0, 1000),
                 maxTicks,
-                config.getBoolean("compensation.require-axe-followup", true),
                 config.getBoolean("compensation.clear-invulnerability", true),
                 maxDistance,
                 config.getString("feedback.sound", "BLOCK_ANVIL_LAND"));
@@ -136,10 +132,6 @@ public final class SyncSettings {
 
     public int getMaxTicks() {
         return maxTicks;
-    }
-
-    public boolean isRequireAxeFollowup() {
-        return requireAxeFollowup;
     }
 
     public boolean isClearInvulnerability() {

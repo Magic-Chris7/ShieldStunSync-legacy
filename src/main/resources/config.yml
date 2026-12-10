@@ -10,7 +10,6 @@ compensation:
   ping-sample-interval: 5      # 延迟采样间隔
   spike-threshold-ms: 20       # 延迟尖峰阈值
   max-ticks: 4                 # 窗口上限
-  require-axe-followup: true   # 追击必须持斧
   clear-invulnerability: true  # 追击前清除无敌刻
   max-distance: 4.5            # 追击最大距离
 

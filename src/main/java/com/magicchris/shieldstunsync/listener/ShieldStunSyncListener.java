@@ -83,9 +83,6 @@ public final class ShieldStunSyncListener implements Listener {
             breaks.remove(attackerId);
             return;
         }
-        if (settings.isRequireAxeFollowup() && !record.followUpAxe) {
-            return;
-        }
 
         breaks.remove(attackerId);
         if (plugin.isDebug()) {
@@ -120,11 +117,6 @@ public final class ShieldStunSyncListener implements Listener {
             return;
         }
 
-        boolean swingAxe = isAxe(attacker.getInventory().getItemInMainHand());
-        record.followUpAxe = swingAxe;
-        if (settings.isRequireAxeFollowup() && !swingAxe) {
-            return;
-        }
         // 记录攻击者位置，供目标所在 region 线程使用
         record.attackerLocation = attacker.getLocation().clone();
 
@@ -241,7 +233,6 @@ public final class ShieldStunSyncListener implements Listener {
         private final int breakTick;
         private final int windowTicks;
         private volatile boolean invulnerabilityCleared;
-        private volatile boolean followUpAxe;
         private volatile Location attackerLocation;
 
         private BreakRecord(UUID victimId, int breakTick, int windowTicks) {

@@ -45,7 +45,6 @@ compensation:
   ping-sample-interval: 5
   spike-threshold-ms: 20
   max-ticks: 4
-  require-axe-followup: true
   clear-invulnerability: true
   max-distance: 4.5
 
