@@ -1,4 +1,6 @@
-# ShieldStunSync
+# ShieldStunSync (Legacy)
+
+> Legacy 版本，保留 shield-stun 的最初实现与开发历史，不再更新。
 
 Paper / Folia 服务端插件，用来修正高延迟下 shield-stun（眩晕破盾）判定失效的问题。
 
@@ -66,6 +68,6 @@ feedback:
 mvn clean package
 ```
 
-产物：`target/ShieldStunSync-1.0-SNAPSHOT.jar`
+产物：`target/ShieldStunSync-1.0.0-dev-<提交哈希前7位>.jar`
 
 插件使用 bStats 收集匿名统计数据，可通过 `bstats: false` 关闭。Folia 环境下不会启用 bStats。
