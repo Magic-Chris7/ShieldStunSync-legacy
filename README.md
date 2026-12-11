@@ -8,7 +8,7 @@ Minecraft **Paper / Folia** 服务端插件。按攻击者延迟补偿 shield-st
 
 插件只做两件事：
 
-- 根据攻击者延迟计算判定窗口（1~4 tick）
+- 根据攻击者延迟计算判定窗口（2~4 tick）
 - 在追击命中前清除目标的无敌刻
 
 ## 兼容
@@ -39,9 +39,9 @@ worlds: []
 bstats: true
 
 compensation:
-  base-ticks: 1
-  min-ping-ms: 25
-  assume-ping-ms: 30
+  base-ticks: 2
+  min-ping-ms: 40
+  assume-ping-ms: 40
   ping-sample-interval: 5
   spike-threshold-ms: 20
   max-ticks: 4
@@ -57,10 +57,10 @@ feedback:
 
 | 延迟 | 判定窗口 |
 | --- | --- |
-| ≤ 25ms | 1 tick |
-| 60ms | 2 tick |
-| 100ms | 3 tick |
-| ≥ 150ms | 4 tick |
+| ≤ 40ms | 2 tick |
+| 60ms | 3 tick |
+| 80ms | 3 tick |
+| ≥ 100ms | 4 tick |
 
 ## 构建
 
