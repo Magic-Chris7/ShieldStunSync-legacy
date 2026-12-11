@@ -2,6 +2,7 @@ package com.magicchris.shieldstunsync.listener;
 
 import com.magicchris.shieldstunsync.ShieldStunSyncPlugin;
 import com.magicchris.shieldstunsync.SyncSettings;
+import com.magicchris.shieldstunsync.logic.StunWindow;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,7 +25,7 @@ import org.bukkit.util.Vector;
 public final class ShieldStunSyncListener implements Listener {
 
     private final ShieldStunSyncPlugin plugin;
-    private final Map<UUID, BreakRecord> breaks = new ConcurrentHashMap<>();
+    private final Map<UUID, BreakState> breaks = new ConcurrentHashMap<>();
 
     public ShieldStunSyncListener(ShieldStunSyncPlugin plugin) {
         this.plugin = plugin;
@@ -62,9 +63,9 @@ public final class ShieldStunSyncListener implements Listener {
                 effectivePing = settings.getAssumePingMs();
             }
             int window = settings.windowTicksFor(effectivePing);
-            BreakRecord record = new BreakRecord(victim.getUniqueId(), tick, window);
-            breaks.put(attackerId, record);
-            scheduleExpiry(attackerId, record);
+            BreakState state = new BreakState(new StunWindow(victim.getUniqueId(), tick, window));
+            breaks.put(attackerId, state);
+            scheduleExpiry(attackerId, state);
 
             if (plugin.isDebug()) {
                 plugin.getLogger().info("[debug] shield break: attacker=" + attacker.getName()
@@ -75,12 +76,11 @@ public final class ShieldStunSyncListener implements Listener {
             return;
         }
 
-        BreakRecord record = breaks.get(attackerId);
-        if (record == null || !record.victimId.equals(victim.getUniqueId())) {
-            return;
-        }
-        if (!isWithinWindow(record, tick)) {
-            breaks.remove(attackerId);
+        BreakState state = breaks.get(attackerId);
+        if (state == null || !state.window.matches(victim.getUniqueId(), tick)) {
+            if (state != null) {
+                breaks.remove(attackerId);
+            }
             return;
         }
 
@@ -88,8 +88,8 @@ public final class ShieldStunSyncListener implements Listener {
         if (plugin.isDebug()) {
             plugin.getLogger().info("[debug] shield-stun follow-up accepted: attacker=" + attacker.getName()
                     + ", victim=" + victim.getName()
-                    + ", elapsed=" + (tick - record.breakTick) + " tick"
-                    + ", window=" + record.windowTicks + " tick");
+                    + ", elapsed=" + state.window.elapsed(tick) + " tick"
+                    + ", window=" + state.window.getWindowTicks() + " tick");
         }
         playFeedback(attacker, settings);
     }
@@ -107,33 +107,33 @@ public final class ShieldStunSyncListener implements Listener {
 
         Player attacker = event.getPlayer();
         UUID attackerId = attacker.getUniqueId();
-        BreakRecord record = breaks.get(attackerId);
-        if (record == null || record.invulnerabilityCleared) {
+        BreakState state = breaks.get(attackerId);
+        if (state == null || state.window.isCleared()) {
             return;
         }
         int tick = Bukkit.getCurrentTick();
-        if (!isWithinWindow(record, tick)) {
+        if (!state.window.matches(state.window.getVictimId(), tick)) {
             breaks.remove(attackerId);
             return;
         }
 
         // 记录攻击者位置，供目标所在 region 线程使用
-        record.attackerLocation = attacker.getLocation().clone();
+        state.attackerLocation = attacker.getLocation().clone();
 
-        Player victim = Bukkit.getPlayer(record.victimId);
+        Player victim = Bukkit.getPlayer(state.window.getVictimId());
         if (victim == null) {
             return;
         }
         // Folia：目标可能属于另一个 region，切换后再清无敌刻
         if (!Bukkit.isOwnedByCurrentRegion(victim)) {
             victim.getScheduler().run(plugin,
-                    task -> tryClearInvulnerability(attackerId, record, victim), null);
+                    task -> tryClearInvulnerability(attackerId, state, victim), null);
             return;
         }
-        tryClearInvulnerability(attackerId, record, victim);
+        tryClearInvulnerability(attackerId, state, victim);
     }
 
-    private void tryClearInvulnerability(UUID attackerId, BreakRecord record, Player victim) {
+    private void tryClearInvulnerability(UUID attackerId, BreakState state, Player victim) {
         SyncSettings settings = plugin.getSettings();
         if (settings == null || !settings.isEnabled()) {
             return;
@@ -141,7 +141,7 @@ public final class ShieldStunSyncListener implements Listener {
         if (!victim.isOnline() || victim.isDead()) {
             return;
         }
-        Location attackerLocation = record.attackerLocation;
+        Location attackerLocation = state.attackerLocation;
         if (attackerLocation == null || !victim.getWorld().equals(attackerLocation.getWorld())) {
             return;
         }
@@ -159,11 +159,11 @@ public final class ShieldStunSyncListener implements Listener {
         }
 
         victim.setNoDamageTicks(0);
-        record.invulnerabilityCleared = true;
+        state.window.markCleared();
 
         if (plugin.isDebug()) {
             plugin.getLogger().info("[debug] cleared invulnerability: victim=" + victim.getName()
-                    + ", elapsed=" + (Bukkit.getCurrentTick() - record.breakTick) + " tick");
+                    + ", elapsed=" + state.window.elapsed(Bukkit.getCurrentTick()) + " tick");
         }
     }
 
@@ -178,17 +178,12 @@ public final class ShieldStunSyncListener implements Listener {
         plugin.getPingTracker().clear();
     }
 
-    private boolean isWithinWindow(BreakRecord record, int tick) {
-        int elapsed = tick - record.breakTick;
-        return elapsed >= 0 && elapsed <= record.windowTicks;
-    }
-
-    private void scheduleExpiry(UUID attackerId, BreakRecord record) {
+    private void scheduleExpiry(UUID attackerId, BreakState state) {
         Bukkit.getGlobalRegionScheduler().runDelayed(plugin, task -> {
-            if (breaks.get(attackerId) == record) {
+            if (breaks.get(attackerId) == state) {
                 breaks.remove(attackerId);
             }
-        }, record.windowTicks + 2L);
+        }, state.window.getWindowTicks() + 2L);
     }
 
     private void playFeedback(Player attacker, SyncSettings settings) {
@@ -228,17 +223,12 @@ public final class ShieldStunSyncListener implements Listener {
         return facing.normalize().dot(toAttacker.normalize()) > 0.0;
     }
 
-    private static final class BreakRecord {
-        private final UUID victimId;
-        private final int breakTick;
-        private final int windowTicks;
-        private volatile boolean invulnerabilityCleared;
+    private static final class BreakState {
+        private final StunWindow window;
         private volatile Location attackerLocation;
 
-        private BreakRecord(UUID victimId, int breakTick, int windowTicks) {
-            this.victimId = victimId;
-            this.breakTick = breakTick;
-            this.windowTicks = windowTicks;
+        private BreakState(StunWindow window) {
+            this.window = window;
         }
     }
 }
