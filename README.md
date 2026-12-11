@@ -57,8 +57,7 @@ feedback:
 | 延迟 | 判定窗口 |
 | --- | --- |
 | ≤ 40ms | 3 tick |
-| 60ms | 4 tick |
-| 80ms | 4 tick |
+| 50~90ms | 4 tick |
 | ≥ 100ms | 5 tick |
 
 ## 构建
