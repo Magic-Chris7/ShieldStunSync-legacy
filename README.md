@@ -8,7 +8,7 @@ shield-stun 要求两次点击落在同一个 tick：第一下打盾，盾被禁
 
 延迟一过 40ms，同样的操作在服务端经常被拆到两个 tick，第二下就被无敌帧吃掉——玩家看着点上了，实际没晕。
 
-插件不改伤害也不改击退，只在服务端把这个时间差补回来：按攻击者的实时延迟算出允许的窗口（2~4 tick），并在追击命中前清掉目标的受击无敌刻。
+插件不改伤害也不改击退，只在服务端把这个时间差补回来：按攻击者的实时延迟算出允许的窗口（3~5 tick），并在追击命中前清掉目标的受击无敌刻。
 
 ## 兼容
 
@@ -38,12 +38,12 @@ worlds: []
 bstats: true
 
 compensation:
-  base-ticks: 2
+  base-ticks: 3
   min-ping-ms: 40
   assume-ping-ms: 40
   ping-sample-interval: 5
   spike-threshold-ms: 20
-  max-ticks: 4
+  max-ticks: 5
   clear-invulnerability: true
   max-distance: 4.5
 
@@ -56,10 +56,10 @@ feedback:
 
 | 延迟 | 判定窗口 |
 | --- | --- |
-| ≤ 40ms | 2 tick |
-| 60ms | 3 tick |
-| 80ms | 3 tick |
-| ≥ 100ms | 4 tick |
+| ≤ 40ms | 3 tick |
+| 60ms | 4 tick |
+| 80ms | 4 tick |
+| ≥ 100ms | 5 tick |
 
 ## 构建
 

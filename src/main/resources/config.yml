@@ -4,12 +4,12 @@ worlds: []                     # 生效世界，留空为全部
 bstats: true                   # bStats 统计
 
 compensation:
-  base-ticks: 2                # 同 tick 基础窗口
+  base-ticks: 3                # 同 tick 基础窗口
   min-ping-ms: 40              # 低于该延迟不补偿
   assume-ping-ms: 40           # 延迟为 0 时按此值计算
   ping-sample-interval: 5      # 延迟采样间隔
   spike-threshold-ms: 20       # 延迟尖峰阈值
-  max-ticks: 4                 # 窗口上限
+  max-ticks: 5                 # 窗口上限
   clear-invulnerability: true  # 追击前清除无敌刻
   max-distance: 4.5            # 追击最大距离
 
