@@ -21,6 +21,10 @@ Paper / Folia 服务端插件，用来修正高延迟下 shield-stun（眩晕破
 
 Java 21。
 
+## 下载
+
+Modrinth：[https://modrinth.com/plugin/shieldstunsync-legacy](https://modrinth.com/plugin/shieldstunsync-legacy)
+
 ## 命令
 
 | 命令 | 说明 |
