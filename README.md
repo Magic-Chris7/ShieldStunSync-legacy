@@ -23,7 +23,8 @@ Java 21。
 
 ## 下载
 
-Modrinth：[https://modrinth.com/plugin/shieldstunsync-legacy](https://modrinth.com/plugin/shieldstunsync-legacy)
+- Modrinth：[https://modrinth.com/plugin/shieldstunsync-legacy](https://modrinth.com/plugin/shieldstunsync-legacy)
+- GitHub Releases：[https://github.com/Magic-Chris7/ShieldStunSync-legacy/releases](https://github.com/Magic-Chris7/ShieldStunSync-legacy/releases)
 
 ## 命令
 
