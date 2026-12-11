@@ -68,6 +68,6 @@ feedback:
 mvn clean package
 ```
 
-产物：`target/ShieldStunSync-1.0.0-dev-<提交哈希前7位>.jar`
+产物：`target/ShieldStunSync-Legacy-1.0.0-dev-<提交哈希前7位>.jar`
 
 插件使用 bStats 收集匿名统计数据，可通过 `bstats: false` 关闭。Folia 环境下不会启用 bStats。

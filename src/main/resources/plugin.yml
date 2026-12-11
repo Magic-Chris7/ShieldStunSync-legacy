@@ -1,9 +1,9 @@
-name: ShieldStunSync
+name: ShieldStunSync-Legacy
 version: ${project.version}
 main: com.magicchris.shieldstunsync.ShieldStunSyncPlugin
 api-version: '${api.version}'
 folia-supported: true
-description: 修正高延迟下 shield-stun 判定失效的 Paper/Folia 插件
+description: 修正高延迟下 shield-stun 判定失效的 Paper/Folia 插件（Legacy 版本）
 authors: [Magic_Chris]
 
 commands:
