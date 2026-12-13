@@ -14,12 +14,19 @@ Paper / Folia 服务端插件，用来修正高延迟下 shield-stun（眩晕破
 
 ## 兼容
 
-| 服务端 | 版本 |
-| --- | --- |
-| Paper | 1.21.11+ |
-| Folia | 1.21.11+ |
+| 服务端 | 支持 | 版本 |
+| --- | --- | --- |
+| Paper | 支持 | 1.21.11+ |
+| Purpur | 支持 | 1.21.11+ |
+| Folia | 支持 | 1.21.11+ |
+| Spigot | 不支持 | — |
+| Bukkit | 不支持 | — |
+| Sponge | 不支持 | — |
+| BungeeCord / Velocity / Waterfall | 不适用（代理端） | — |
 
 Java 21。
+
+Spigot / Bukkit 缺少 Paper 专有 API（`getGlobalRegionScheduler`、`getPluginMeta` 等），无法加载。
 
 ## 下载
 
