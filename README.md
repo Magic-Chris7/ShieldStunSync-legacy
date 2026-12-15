@@ -87,3 +87,7 @@ mvn clean package
 ## 赞助
 
 如果这个插件帮到了你，可以在爱发电支持一下：[https://ifdian.net/a/Magic_Chris](https://ifdian.net/a/Magic_Chris)
+
+## 许可证
+
+本项目采用 [Apache License 2.0](LICENSE) 协议，Copyright 2026 Magic_Chris。
